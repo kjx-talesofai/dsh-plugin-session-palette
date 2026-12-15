@@ -635,6 +635,7 @@ test('registers the package id and requires only react', () => {
     'uiWorkspace',
     'workspaces',
     'configForms',
+    'uiSession.sessionStatus',
   ])
   assert.equal(typeof loaded.plugin.apply, 'function')
 })

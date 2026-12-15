@@ -2916,7 +2916,17 @@ window.__ModuleLoader__.load({
     //#region plugin
 
     /** Cordis services this plugin cannot run without. */
-    const inject = ['slots', 'locale', 'sessions', 'uiWorkspace', 'workspaces', 'configForms']
+    // `uiSession.sessionStatus` supplies the `useSessionStatus` root hook the
+    // palette reads; since DSH 0.2.2-rc.2 it is a service of its own.
+    const inject = [
+      'slots',
+      'locale',
+      'sessions',
+      'uiWorkspace',
+      'workspaces',
+      'configForms',
+      'uiSession.sessionStatus',
+    ]
 
     /**
      * Mount the palette.

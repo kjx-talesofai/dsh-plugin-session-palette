@@ -10,7 +10,7 @@ Press <kbd>⌘K</kbd> and get a **Spotlight-style session palette** instead of a
   <a href="https://github.com/kjx-talesofai/dsh-plugin-session-palette/releases"><img src="https://img.shields.io/github/v/release/kjx-talesofai/dsh-plugin-session-palette?label=release&style=flat-square&color=blue" alt="release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/kjx-talesofai/dsh-plugin-session-palette?label=license&style=flat-square&color=green" alt="license"></a>
   <a href="https://github.com/kjx-talesofai/dsh-plugin-session-palette/actions/workflows/ci.yml"><img src="https://github.com/kjx-talesofai/dsh-plugin-session-palette/actions/workflows/ci.yml/badge.svg?branch=main&event=push" alt="CI"></a>
-  <img src="https://img.shields.io/badge/DSH-%E2%89%A5%200.2.0--rc.1-blueviolet?style=flat-square" alt="DSH >= 0.2.0-rc.1">
+  <img src="https://img.shields.io/badge/DSH-%E2%89%A5%200.3.0--rc.2-blueviolet?style=flat-square" alt="DSH >= 0.3.0-rc.2">
 </p>
 
 > dsh-plugin-session-palette — ⌘K 弹出会话面板：最近优先，正在运行与等待你的置顶，预览最后一个 turn，⌘⇧R 或双击标题就地改名，还能给会话打标签（最多 3 个，点标签就筛选）
@@ -39,7 +39,7 @@ Press <kbd>⌘K</kbd> and get a **Spotlight-style session palette** instead of a
 
 | 填入 | 形式 |
 |---|---|
-| GitHub | `github:kjx-talesofai/dsh-plugin-session-palette#v0.8.1`（当前可用） |
+| GitHub | `github:kjx-talesofai/dsh-plugin-session-palette#v0.9.0`（当前可用） |
 | 本地目录 | 绝对路径，例如 `/path/to/dsh-plugin-session-palette` |
 
 装完**重启桌面端**（host 半边只在启动时加载）。
@@ -85,7 +85,7 @@ Press <kbd>⌘K</kbd> and get a **Spotlight-style session palette** instead of a
 
 **卸载**：DSH「插件」列表里卸载 `dsh-plugin-session-palette` → 重启；或「Restore All」恢复按键默认值。**无需清理任何偏好**——它没写过。
 
-**老实说（实测范围）**：只在 **macOS（Apple Silicon）+ DSH Desktop 0.2.1-rc.2** 上端到端跑过（0.8.0 的改名、标签、长列表都是在这个版本上验的）。Windows / Linux 未测；DSH 升级后上游契约可能变化，见下方 Compatibility。
+**老实说（实测范围）**：0.8.0 的改名、标签、长列表在 **DSH Desktop 0.2.1-rc.2** 上端到端验过；0.9.0 在 **DSH 0.3.0-rc.2** 的真实 Web profile 中重新验证了插件挂载与 ⌘K 面板。Windows / Linux 未测；DSH 升级后上游契约可能变化，见下方 Compatibility。
 
 </details>
 
@@ -119,10 +119,14 @@ Use DSH's own **Add plugin** dialog. No npm account, no publishing.
 
 | Field | Value |
 |---|---|
-| GitHub | `github:kjx-talesofai/dsh-plugin-session-palette#v0.8.1` |
+| GitHub | `github:kjx-talesofai/dsh-plugin-session-palette#v0.9.0` |
 | Local directory | an absolute path, e.g. `/path/to/dsh-plugin-session-palette` |
 
 Restart the desktop app afterwards: the Host half is only loaded at startup. The browser half reloads with the page.
+
+**DSH version:** 0.9.0 targets the breaking DSH 0.3 plugin APIs and requires
+`^0.3.0-rc.2` through `engines.dsh`; DSH 0.2.x refuses it with
+`incompatible-version` (use v0.8.1 there).
 
 This plugin is **not published to npm**, and `npm install` is not the install path — a plain `npm install` of the tarball would also drag in the whole Harness as a peer dependency.
 
@@ -211,18 +215,22 @@ The preview comes from the host's `turnOutline` projection, which already carrie
 
 ## Compatibility
 
-Verified against **DSH 0.2.1-rc.2** on macOS (Apple Silicon), in a real profile. The plugin depends on the following upstream contracts, each of which was checked against the shipped bundles rather than assumed:
+Verified against **DSH 0.3.0-rc.2** in a real Web profile (plugin mounts, the
+⌘K palette opens, and the settings row registers). The plugin depends on the
+following upstream contracts, each of which was checked against the shipped
+bundles rather than assumed:
 
 | Contract | Where it comes from |
 |---|---|
 | `shell.overlay` as a root-scoped `list` slot with standard session hooks | `dsh-client-ui-layout`, `dsh-client-ui-renderer`, `dsh-client-ui-session` |
+| `uiSession.sessionStatus` as a separate injected service (it supplies the `useSessionStatus` hook) | `dsh-client-ui-session-status` |
 | `registerFixed` / `observeFixedInput`, and fixed bindings being excluded from native interception | `dsh-client-shortcuts` |
 | The dotted command-id pattern (a bad id silently disables **every** keyboard command) | `dsh-client-shortcuts` |
 | `ctx.sessions.list`, `refreshProjections`, `ctx.uiWorkspace`, `ctx.workspaces` | `dsh-api-session-controller`, `dsh-client-ui-workspace`, `dsh-api-workspace-controller` |
 | `sessions.using` → `reference.binding.session.rename`, and the host's "not live in this store" refusal | `dsh-api-session-controller`, `dsh-session-title` |
 | Native interception keyed on exact chord + modifiers, unmatched chords reaching the main frame | `lib/main.js` (`before-input-event`) |
 | `turnOutline` (per-turn prompt/response previews) | `dsh-session-turn-outline` |
-| `retainedBy.mainView` as "the current session" (the header's title span is found by its `crumbCurrent` class suffix — still `<hash>_crumbCurrent` in 0.2.1-rc.2) | `dsh-client-ui-workspace`, `dsh-client-ui-conversation` |
+| `retainedBy.mainView` as "the current session" (the header's title span is found by its `crumbCurrent` class suffix — still `<hash>_crumbCurrent` in 0.3.0-rc.2) | `dsh-client-ui-workspace`, `dsh-client-ui-conversation` |
 
 Upstream may change any of these. A failure in the shortcut contract is the one to watch: it is silent rather than loud.
 
